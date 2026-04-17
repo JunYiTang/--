@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拼音大冒險 - 中文拼音學習遊戲</title>
+    <meta name="description" content="專為國小4~6年級設計的中文拼音學習遊戲，透過有趣的互動挑戰學習注音與拼音。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Floating background particles -->
+        <div class="bg-particles" id="bgParticles"></div>
+
+        <!-- ===== WELCOME SCREEN ===== -->
+        <div id="welcomeScreen" class="screen active">
+            <div class="welcome-content">
+                <div class="logo-area">
+                    <div class="logo-icon">拼</div>
+                    <h1 class="game-title">拼音大冒險</h1>
+                    <p class="game-subtitle">和小夥伴一起學拼音吧！🚀</p>
+                </div>
+                <div class="mascot-area">
+                    <div class="mascot" id="mascot">
+                        <div class="mascot-body">
+                            <div class="mascot-face">
+                                <div class="mascot-eye left"></div>
+                                <div class="mascot-eye right"></div>
+                                <div class="mascot-mouth"></div>
+                            </div>
+                        </div>
+                        <div class="mascot-shadow"></div>
+                    </div>
+                    <div class="speech-bubble" id="speechBubble">
+                        <p>嗨！我是拼拼，準備好一起冒險了嗎？</p>
+                    </div>
+                </div>
+                <div class="mode-selection">
+                    <h2 class="section-title">選擇遊戲模式</h2>
+                    <div class="mode-cards">
+                        <button class="mode-card" id="mode1Btn" onclick="startGame('charToPinyin')">
+                            <div class="mode-icon">🔤</div>
+                            <div class="mode-info">
+                                <h3>看字選拼音</h3>
+                                <p>看漢字，選出正確的拼音</p>
+                            </div>
+                            <div class="mode-difficulty">
+                                <span class="star filled">★</span>
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                            </div>
+                        </button>
+                        <button class="mode-card" id="mode2Btn" onclick="startGame('pinyinToChar')">
+                            <div class="mode-icon">🀄</div>
+                            <div class="mode-info">
+                                <h3>看拼音選字</h3>
+                                <p>看拼音，選出正確的漢字</p>
+                            </div>
+                            <div class="mode-difficulty">
+                                <span class="star filled">★</span>
+                                <span class="star filled">★</span>
+                                <span class="star">★</span>
+                            </div>
+                        </button>
+                        <button class="mode-card" id="mode3Btn" onclick="startGame('typePinyin')">
+                            <div class="mode-icon">⌨️</div>
+                            <div class="mode-info">
+                                <h3>拼音輸入</h3>
+                                <p>看漢字，打出正確的拼音</p>
+                            </div>
+                            <div class="mode-difficulty">
+                                <span class="star filled">★</span>
+                                <span class="star filled">★</span>
+                                <span class="star filled">★</span>
+                            </div>
+                        </button>
+                        <button class="mode-card" id="mode4Btn" onclick="startGame('fillTone')">
+                            <div class="mode-icon">🎵</div>
+                            <div class="mode-info">
+                                <h3>聲調挑戰</h3>
+                                <p>選出正確的聲調標記</p>
+                            </div>
+                            <div class="mode-difficulty">
+                                <span class="star filled">★</span>
+                                <span class="star filled">★</span>
+                                <span class="star">★</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== GAME SCREEN ===== -->
+        <div id="gameScreen" class="screen">
+            <div class="game-header">
+                <button class="back-btn" id="backBtn" onclick="goHome()">
+                    <span class="back-arrow">←</span> 回首頁
+                </button>
+                <div class="game-stats">
+                    <div class="stat-item" id="scoreDisplay">
+                        <span class="stat-icon">⭐</span>
+                        <span class="stat-value" id="scoreValue">0</span>
+                    </div>
+                    <div class="stat-item" id="comboDisplay">
+                        <span class="stat-icon">🔥</span>
+                        <span class="stat-value" id="comboValue">0</span>
+                    </div>
+                    <div class="stat-item" id="progressDisplay">
+                        <span class="stat-icon">📝</span>
+                        <span class="stat-value" id="progressValue">1/10</span>
+                    </div>
+                </div>
+                <div class="timer-bar">
+                    <div class="timer-fill" id="timerFill"></div>
+                </div>
+            </div>
+
+            <div class="game-content">
+                <!-- Question area -->
+                <div class="question-area" id="questionArea">
+                    <div class="question-label" id="questionLabel">這個字的拼音是什麼？</div>
+                    <div class="question-character" id="questionCharacter">字</div>
+                    <div class="question-hint" id="questionHint"></div>
+                </div>
+
+                <!-- Multiple choice answers -->
+                <div class="answers-area" id="answersArea">
+                    <div class="answers-grid" id="answersGrid">
+                        <!-- Dynamically generated -->
+                    </div>
+                </div>
+
+                <!-- Type input area (for mode 3) -->
+                <div class="input-area hidden" id="inputArea">
+                    <div class="pinyin-input-wrapper">
+                        <input type="text" id="pinyinInput" class="pinyin-input" placeholder="輸入拼音（例如：hàn）" autocomplete="off" autocapitalize="off">
+                        <button class="submit-btn" id="submitBtn" onclick="checkTypedAnswer()">確定 ✓</button>
+                    </div>
+                    <div class="tone-helper">
+                        <span class="tone-label">聲調輔助：</span>
+                        <button class="tone-btn" onclick="insertTone('ā')">ā</button>
+                        <button class="tone-btn" onclick="insertTone('á')">á</button>
+                        <button class="tone-btn" onclick="insertTone('ǎ')">ǎ</button>
+                        <button class="tone-btn" onclick="insertTone('à')">à</button>
+                        <button class="tone-btn" onclick="insertTone('ē')">ē</button>
+                        <button class="tone-btn" onclick="insertTone('é')">é</button>
+                        <button class="tone-btn" onclick="insertTone('ě')">ě</button>
+                        <button class="tone-btn" onclick="insertTone('è')">è</button>
+                        <button class="tone-btn" onclick="insertTone('ī')">ī</button>
+                        <button class="tone-btn" onclick="insertTone('í')">í</button>
+                        <button class="tone-btn" onclick="insertTone('ǐ')">ǐ</button>
+                        <button class="tone-btn" onclick="insertTone('ì')">ì</button>
+                        <button class="tone-btn" onclick="insertTone('ō')">ō</button>
+                        <button class="tone-btn" onclick="insertTone('ó')">ó</button>
+                        <button class="tone-btn" onclick="insertTone('ǒ')">ǒ</button>
+                        <button class="tone-btn" onclick="insertTone('ò')">ò</button>
+                        <button class="tone-btn" onclick="insertTone('ū')">ū</button>
+                        <button class="tone-btn" onclick="insertTone('ú')">ú</button>
+                        <button class="tone-btn" onclick="insertTone('ǔ')">ǔ</button>
+                        <button class="tone-btn" onclick="insertTone('ù')">ù</button>
+                        <button class="tone-btn" onclick="insertTone('ǖ')">ǖ</button>
+                        <button class="tone-btn" onclick="insertTone('ǘ')">ǘ</button>
+                        <button class="tone-btn" onclick="insertTone('ǚ')">ǚ</button>
+                        <button class="tone-btn" onclick="insertTone('ǜ')">ǜ</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback overlay -->
+            <div class="feedback-overlay hidden" id="feedbackOverlay">
+                <div class="feedback-content" id="feedbackContent">
+                    <div class="feedback-icon" id="feedbackIcon">✅</div>
+                    <div class="feedback-text" id="feedbackText">答對了！</div>
+                    <div class="feedback-detail" id="feedbackDetail"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== RESULT SCREEN ===== -->
+        <div id="resultScreen" class="screen">
+            <div class="result-content">
+                <div class="result-stars" id="resultStars">
+                    <span class="result-star">★</span>
+                    <span class="result-star">★</span>
+                    <span class="result-star">★</span>
+                </div>
+                <h2 class="result-title" id="resultTitle">太棒了！🎉</h2>
+                <div class="result-stats">
+                    <div class="result-stat">
+                        <span class="result-stat-label">得分</span>
+                        <span class="result-stat-value" id="finalScore">0</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-stat-label">正確率</span>
+                        <span class="result-stat-value" id="accuracy">0%</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-stat-label">最高連擊</span>
+                        <span class="result-stat-value" id="maxCombo">0</span>
+                    </div>
+                </div>
+                <div class="result-review" id="resultReview">
+                    <h3>📖 複習一下</h3>
+                    <div class="review-list" id="reviewList"></div>
+                </div>
+                <div class="result-actions">
+                    <button class="action-btn primary" id="playAgainBtn" onclick="playAgain()">再玩一次 🔄</button>
+                    <button class="action-btn secondary" id="homeBtn" onclick="goHome()">回首頁 🏠</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
